@@ -114,7 +114,14 @@ class EconomicDataCollector(DataCollector):
     
     def collect_data(self, country: str, start_date: str, end_date: str) -> List[RRCEDataPoint]:
         """Collect economic data for a country."""
-        cache_path = self._get_cache_path(country, start_date, end_date)
+        is_us = country.upper() in ['US', 'USA', 'UNITED STATES']
+        use_fred = is_us and self.fred is not None
+        if is_us and not use_fred:
+            logger.warning("No FRED key, so US data comes from the World Bank only")
+        
+        # Saved under another name with FRED, so a key added later is not ignored
+        cache_name = f"{country}_FRED" if use_fred else country
+        cache_path = self._get_cache_path(cache_name, start_date, end_date)
         cached_data = self._load_from_cache(cache_path)
         if cached_data:
             return cached_data
@@ -125,7 +132,7 @@ class EconomicDataCollector(DataCollector):
         data_points.extend(self._collect_world_bank_data(country, start_date, end_date))
         
         # Collect FRED data (primarily for US)
-        if country.upper() in ['US', 'USA', 'UNITED STATES'] and self.fred:
+        if use_fred:
             data_points.extend(self._collect_fred_data(country, start_date, end_date))
         
         # Collect OECD data

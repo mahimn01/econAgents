@@ -114,5 +114,19 @@ def test_data_processing():
         assert len(processed_data['US']) == 2
         assert processed_data['US']['GDP'].iloc[0] == 20000.0
 
+def test_fred_key_added_later_is_used(test_config, monkeypatch, caplog):
+    """US data saved without a FRED key must not be reused once there is one."""
+    point = RRCEDataPoint('US', datetime(2020, 1, 1), 'economic', 'macroeconomic', 'GDP', 1.0, 'usd', 'Test')
+    collector = EconomicDataCollector(test_config)
+    monkeypatch.setattr(collector, '_collect_world_bank_data', lambda *args: [point])
+    monkeypatch.setattr(collector, '_collect_oecd_data', lambda *args: [])
+    monkeypatch.setattr(collector, '_collect_fred_data', lambda *args: [point])
+    period = ('2020-01-01', '2021-12-31')
+
+    assert len(collector.collect_data('US', *period)) == 1
+    assert 'FRED' in caplog.text
+    collector.fred = object()
+    assert len(collector.collect_data('US', *period)) == 2
+
 if __name__ == '__main__':
     pytest.main([__file__])

@@ -3,6 +3,7 @@ Enterprise-level analysis script for RRCE Framework.
 Run comprehensive economic simulations with mathematical rigor.
 """
 
+import os
 import sys
 import json
 import pandas as pd
@@ -18,6 +19,7 @@ from rrce_framework import RRCEFramework
 
 def setup_logging():
     """Setup comprehensive logging."""
+    Path('logs').mkdir(exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -45,10 +47,9 @@ def run_comprehensive_analysis(countries=['US'], output_dir='results'):
     # Initialize RRCE Framework
     rrce = RRCEFramework()
     
-    # Setup data collection with API keys
-    api_keys = {
-        'fred_api_key': '2f4a85d0940055c0ccbd5d8fdf6fc481'  # Your FRED API key
-    }
+    # Setup data collection. FRED needs a key, which is read from the environment or from .env
+    fred_key = os.environ.get('FRED_API_KEY')
+    api_keys = {'fred_api_key': fred_key} if fred_key else {}
     rrce.setup_data_collection(api_keys)
     
     all_results = {}
