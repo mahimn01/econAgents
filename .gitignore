@@ -14,3 +14,9 @@ coverage/
 .idea/
 # ignore OS specific files
 .DS_Store  
+# ignore compiled files and build output
+__pycache__/
+build/
+*.egg-info/
+# ignore downloaded data, the program saves it again
+/data/
