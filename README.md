@@ -1,70 +1,35 @@
-# RRCE Framework: Resource-Reality Coupled Economics
+# econAgents
 
-A comprehensive framework for modeling economic systems under physical, environmental, and social constraints.
+An unfinished experiment from June 2025. It was meant to become an economic model in which growth is limited by energy, land, water and pollution. The code calls it RRCE, for Resource-Reality Coupled Economics.
 
-## Overview
+It does not work properly. The simulation runs to the end, but its numbers make no sense. In the first three months it simulates, energy per person drops from 6,428 to 10. The files in `results/` hold only zeros and an error message, because the script that writes them looks for the predictions in the wrong place. The files in `docs/`, `notebooks/` and `scripts/` are empty, and so are three of the four test files.
 
-The Resource-Reality Coupled Economics (RRCE) Framework provides a mathematically rigorous approach to economic modeling that incorporates:
+This is what there is:
 
-- **Physical constraints** (conservation laws, thermodynamics, carrying capacity)
-- **Environmental factors** (resource depletion, pollution, climate impacts)  
-- **Social dynamics** (inequality, stability, coordination effects)
+| Folder | What it does |
+|---|---|
+| `rrce_framework/core/data` | collects yearly figures for a country from the World Bank, and for the US also from FRED, the data service of the St. Louis Fed |
+| `rrce_framework/core/mathematics` | the parts of the model: resources, prices, a currency and an equilibrium solver |
+| `rrce_framework/core/models` | the model made of these parts, and two common ones to compare it with (DSGE and VAR) |
+| `rrce_framework/core/simulation` | runs the model over time |
 
-## Quick Start
+## Run the tests
 
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/your-org/rrce-framework.git
-cd rrce-framework
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install the package
-pip install -e .
+```
+git clone https://github.com/mahimn01/econAgents
+cd econAgents
+python3 -m venv venv
+source venv/bin/activate
+pip install numpy pandas scipy matplotlib seaborn pyyaml python-dotenv requests pytest
+python -m pytest tests
 ```
 
-### Configuration
+There are five tests, and they only cover collecting data.
 
-1. Copy `.env.example` to `.env` and fill in your API keys
-2. Modify `config/default_config.yaml` as needed
-3. Select countries in `config/countries.yaml`
+`python -m rrce_framework --countries US` starts the whole program. It says that it finished successfully even when a country has failed, so read the messages above that line. Collecting data also needs `pip install pandas-datareader wbdata fredapi yfinance`, and `requirements.txt` has everything that was planned.
 
-### Basic Usage
-
-```python
-from rrce_framework import RRCEFramework
-
-# Initialize the framework
-rrce = RRCEFramework.from_config('config/default_config.yaml')
-
-# Collect data
-rrce.collect_data(['US', 'DE', 'CN'])
-
-# Run simulation
-results = rrce.simulate(start_date='2020-01-01', end_date='2023-12-31')
-
-# Analyze results
-rrce.analyze_results(results)
-```
-
-## Features
-
-- **Comprehensive Data Collection**: Automated collection from World Bank, FRED, OECD
-- **Mathematical Rigor**: All components derived from first principles
-- **Flexible Simulation**: Configurable models and parameters
-- **Comparative Analysis**: Built-in comparison with conventional economic models
-- **Rich Visualization**: Interactive plots and dashboards
-
-## Documentation
-
-- [Mathematical Foundation](docs/mathematical_foundation.md)
-- [API Documentation](docs/API.md)
-- [Examples and Tutorials](notebooks/)
+Only `run_enterprise_analysis.py` uses FRED, which asks for a free key. Put yours into a file called `.env`, in a line like the one in `.env.example`. Without a key, the US figures come from the World Bank only.
 
 ## License
 
-MIT License - see LICENSE file for details.
+MIT

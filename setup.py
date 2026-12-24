@@ -24,12 +24,11 @@ else:
 setup(
     name="rrce-framework",
     version="0.1.0",
-    author="RRCE Development Team",
-    author_email="contact@rrce-framework.org",
+    author="Mahimn Patel",
     description="Resource-Reality Coupled Economics Framework",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/your-org/rrce-framework",
+    url="https://github.com/mahimn01/econAgents",
     packages=find_packages(include=['rrce_framework', 'rrce_framework.*']),
     classifiers=[
         "Development Status :: 3 - Alpha",
@@ -63,13 +62,6 @@ setup(
         "parallel": [
             "dask>=2022.0.0",
             "ray>=2.0.0",
-        ],
-    },
-    entry_points={
-        "console_scripts": [
-            "rrce-collect-data=rrce_framework.cli:collect_data",
-            "rrce-run-simulation=rrce_framework.cli:run_simulation",
-            "rrce-analyze=rrce_framework.cli:analyze",
         ],
     },
     include_package_data=True,
